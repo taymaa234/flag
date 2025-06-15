@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>إنشاء حساب</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    /* مودال */
+    #verificationModal {
+      display: none; /* مخفي افتراضياً */
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #verificationModal.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="bg-yellow-100 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md text-right">
+
+    <img src="/book.jpg" alt="كتب" class="w-full rounded-lg mb-6 object-contain h-48 bg-white-100 p-2" />
+
+    <h1 class="text-2xl font-extrabold text-cyan-800 text-center mb-6">إنشاء حساب</h1>
+
+    <!-- رسالة الخطأ تظهر هنا -->
+    <div id="message" class="mb-4 text-red-600 text-center font-semibold"></div>
+
+    <form id="signupForm" class="space-y-4">
+
+      <div>
+        <label class="block mb-1 font-medium text-cyan-800">👤 الاسم الكامل</label>
+        <input
+          type="text"
+          name="name"
+          placeholder="اسمك الكامل"
+          required
+          class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-cyan-300 text-right"
+        />
+      </div>
+
+      <div>
+        <label class="block mb-1 font-medium text-cyan-800">📧 البريد الإلكتروني</label>
+        <input
+          type="email"
+          name="email"
+          placeholder="example@email.com"
+          required
+          class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-cyan-300 text-right"
+        />
+      </div>
+
+      <div>
+        <label class="block mb-1 font-medium text-cyan-800">🔑 كلمة المرور</label>
+        <div class="relative">
+          <input
+            type="password"
+            name="password"
+            id="password"
+            placeholder="********"
+            required
+            class="w-full border rounded px-3 py-2 pr-10 focus:outline-none focus:ring focus:ring-cyan-300 text-right"
+          />
+          <button
+            type="button"
+            onclick="togglePassword()"
+            class="absolute left-2 top-2.5 text-cyan-600 hover:text-cyan-800"
+          >
+            👁️
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-cyan-600 text-white px-4 py-2 rounded hover:bg-cyan-700 transition font-bold"
+      >
+        إنشاء حساب
+      </button>
+    </form>
+
+    <div class="text-sm text-cyan-800 mt-4 text-center space-y-2">
+      <span>لديك حساب؟ <a href="login" class="font-bold hover:underline text-cyan-700">سجل الدخول</a></span>
+    </div>
+  </div>
+
+  <!-- مودال إدخال رمز التحقق -->
+  <div id="verificationModal" class="flex">
+    <div class="bg-white rounded-lg p-6 max-w-sm w-full shadow-lg text-right relative">
+      <h2 class="text-xl font-bold text-cyan-800 mb-4">تأكيد البريد الإلكتروني</h2>
+      <p class="mb-4 text-cyan-700" id="verifyEmailText"></p>
+
+      <input
+        type="text"
+        id="verificationCodeInput"
+        placeholder="أدخل رمز التحقق"
+        class="w-full border rounded px-3 py-2 mb-4 focus:outline-none focus:ring focus:ring-cyan-300 text-right"
+      />
+
+      <div id="verifyMessage" class="mb-4 text-red-600 font-semibold"></div>
+
+      <button
+        id="confirmCodeBtn"
+        class="w-full bg-cyan-600 text-white px-4 py-2 rounded hover:bg-cyan-700 transition font-bold"
+      >
+        تأكيد
+      </button>
+
+      <button
+        id="closeModalBtn"
+        class="absolute top-2 left-2 text-cyan-600 hover:text-cyan-800 font-bold"
+        title="إغلاق"
+      >
+        ✖
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // إظهار وإخفاء كلمة المرور
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    }
+
+    // إخفاء مودال التحقق افتراضياً
+    const verificationModal = document.getElementById('verificationModal');
+    verificationModal.classList.remove('active');
+
+    const signupForm = document.getElementById('signupForm');
+    const messageDiv = document.getElementById('message');
+
+    let currentEmail = null;
+
+    signupForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      messageDiv.textContent = '';
+
+      const formData = new FormData(signupForm);
+
+      // نضيف redirectTo مخفي لأنه مطلوب في الباك
+      formData.append('redirectTo', 'main-page');
+
+      fetch('/signup', {
+        method: 'POST',
+        body: formData
+      })
+      .then(async (res) => {
+        const text = await res.text();
+
+        // تحليل النص كـ HTML لاستخراج محتوى الرسائل
+        // لكن الأفضل نستخدم تنسيق JSON في الباك (لكن بما أنه Thymeleaf لا يدعم بشكل افتراضي، نحلل نص الصفحة)
+        // هنا نفترض أن الصفحة ترجع رسالة خطأ أو info بعناصر معينة، لذلك نبحث في النص:
+
+        if (text.includes('تم إرسال رمز التحقق')) {
+          // بدأ التحقق، نفتح المودال
+          currentEmail = formData.get('email');
+          showVerificationModal(currentEmail);
+        } else if (text.includes('البريد الإلكتروني مستخدم بالفعل') || text.includes('تنسيق البريد الإلكتروني غير صحيح')) {
+          // خطأ تسجيل
+          messageDiv.textContent = extractErrorMessage(text) || 'خطأ في التسجيل';
+        } else {
+          // خطأ عام
+          messageDiv.textContent = 'حدث خطأ أثناء التسجيل';
+        }
+      })
+      .catch(() => {
+        messageDiv.textContent = 'حدث خطأ في الاتصال بالخادم';
+      });
+    });
+
+    // فتح مودال التحقق
+    function showVerificationModal(email) {
+      verificationModal.classList.add('active');
+      document.getElementById('verifyEmailText').textContent = `تم إرسال رمز التحقق إلى البريد الإلكتروني: ${email}`;
+      document.getElementById('verificationCodeInput').value = '';
+      document.getElementById('verifyMessage').textContent = '';
+    }
+
+    // إغلاق المودال
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      verificationModal.classList.remove('active');
+    });
+
+    // زر تأكيد رمز التحقق
+    document.getElementById('confirmCodeBtn').addEventListener('click', () => {
+      const code = document.getElementById('verificationCodeInput').value.trim();
+      if (!code) {
+        document.getElementById('verifyMessage').textContent = 'يرجى إدخال رمز التحقق';
+        return;
+      }
+      document.getElementById('verifyMessage').textContent = '';
+
+      // بناء FormData جديدة مع البريد ورمز التحقق
+      const verifyData = new FormData();
+      verifyData.append('email', currentEmail);
+      verifyData.append('verificationCode', code);
+      verifyData.append('redirectTo', 'main-page');
+
+      fetch('/signup', {
+        method: 'POST',
+        body: verifyData
+      })
+      .then(async (res) => {
+        // في حالة نجاح التأكيد، يجب أن يعيد توجيه أو رسالة تؤكد ذلك
+        // بما أنه Thymeleaf يعيد صفحة، نبحث هل الصفحة تحوي رابط main-page أو رسالة خطأ
+        const text = await res.text();
+
+        if (text.includes('main-page')) {
+          // توجهنا لصفحة main-page
+          window.location.href = '/main-page';
+        } else if (text.includes('رمز التحقق غير صحيح')) {
+          document.getElementById('verifyMessage').textContent = 'رمز التحقق غير صحيح. حاول مرة أخرى.';
+        } else {
+          document.getElementById('verifyMessage').textContent = 'حدث خطأ أثناء تأكيد الرمز.';
+        }
+      })
+      .catch(() => {
+        document.getElementById('verifyMessage').textContent = 'حدث خطأ في الاتصال بالخادم';
+      });
+    });
+
+    // دالة مساعدة لاستخراج رسالة الخطأ من HTML (مبسطة)
+    function extractErrorMessage(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      const errorElem = div.querySelector('div.text-red-600');
+      return errorElem ? errorElem.textContent.trim() : null;
+    }
+  </script>
+
+</body>
+</html>
