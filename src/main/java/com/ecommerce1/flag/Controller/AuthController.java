@@ -4,11 +4,13 @@ import com.ecommerce1.flag.Service.AuthService;
 import com.ecommerce1.flag.Service.AuthService.PendingUser;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -95,6 +97,22 @@ public class AuthController {
         model.addAttribute("showSignupFields", false);
         model.addAttribute("showVerifyFields", true);
         model.addAttribute("submitButtonText", "تأكيد");
+    }
+
+    @PostMapping("/admin/add-reader")
+    @ResponseBody // ضروري حتى يرجّع JSON بدلاً من HTML
+    public ResponseEntity<?> addReaderByAdmin(
+            @RequestParam String name,
+            @RequestParam String email,
+            @RequestParam String password) {
+
+        boolean created = authService.createUserDirectly(name, email, password);
+
+        if (created) {
+            return ResponseEntity.ok().body("تم إنشاء القارئ بنجاح");
+        } else {
+            return ResponseEntity.badRequest().body("فشل في إنشاء القارئ (البريد موجود؟)");
+        }
     }
 
     @GetMapping("/signup")

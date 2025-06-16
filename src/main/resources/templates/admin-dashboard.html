@@ -13,7 +13,7 @@
 
   <!-- الشريط العلوي -->
 <nav class="bg-yellow-100 text-cyan-800 px-6 py-4 shadow flex justify-between items-center">
-    <h1 class="text-2xl font-extrabold">📚 لوحة تحكم الأدمن - مكتبة الكتب</h1>
+    <h1 class="text-2xl font-extrabold">📚 لوحة تحكم الأدمن - مكتبة الراية</h1>
 <form action="/admin/logout" method="get" style="display:inline;">
   <button type="submit" class="bg-white text-cyan-800 px-4 py-2 rounded-lg hover:bg-gray-200 transition font-medium">
     تسجيل الخروج
@@ -183,7 +183,7 @@ function submitNewReader() {
   const email = document.getElementById("newReaderEmail").value;
   const password = document.getElementById("newReaderPassword").value;
 
-  fetch("/signup?redirectTo=admin-dashboard", {
+  fetch("/admin/add-reader", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: `name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`

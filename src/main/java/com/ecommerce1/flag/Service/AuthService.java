@@ -145,12 +145,25 @@ public class AuthService {
             message.setTo(email);
             message.setSubject("رمز التحقق من التسجيل");
             message.setText("رمز التحقق الخاص بك هو: " + code);
-            message.setFrom("your_email@gmail.com");
+            // message.setFrom("your_email@gmail.com");
 
             mailSender.send(message);
         } catch (Exception e) {
             System.err.println("فشل إرسال البريد: " + e.getMessage());
         }
+    }
+
+    public boolean createUserDirectly(String name, String email, String password) {
+        if (userRepository.existsByEmail(email))
+            return false;
+
+        User reader = new User();
+        reader.setName(name);
+        reader.setEmail(email);
+        reader.setPassword(password);
+
+        userRepository.save(reader);
+        return true;
     }
 
 }
