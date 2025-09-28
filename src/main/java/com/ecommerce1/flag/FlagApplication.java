@@ -9,5 +9,6 @@ public class FlagApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(FlagApplication.class, args);
 	}
-
 }
+    
+

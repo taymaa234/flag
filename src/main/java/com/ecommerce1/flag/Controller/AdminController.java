@@ -1,13 +1,12 @@
 package com.ecommerce1.flag.Controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.ecommerce1.flag.Service.BookService;
 import com.ecommerce1.flag.Service.UserService;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 public class AdminController {
@@ -17,20 +16,16 @@ public class AdminController {
     BookService bookservice;
 
     @GetMapping("/admin-dashboard")
-    public String showAdminDashboard(HttpServletRequest request) {
-        Object role = request.getSession().getAttribute("userRole");
-        if (role == null || !"ADMIN".equals(role)) {
-            return "redirect:/login";
-        }
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    public String showAdminDashboard() {
+        // Spring Security سيتولى التحقق من الصلاحيات تلقائياً
         return "admin-dashboard";
     }
 
     @GetMapping("/admin/logout")
-    public String logout(HttpServletRequest request) {
-        // إنهاء الجلسة الحالية
-        request.getSession().invalidate();
-
-        // إعادة التوجيه لصفحة تسجيل الدخول
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    public String logout() {
+        // Spring Security سيتولى إنهاء الجلسة تلقائياً
         return "redirect:/login";
     }
 
