@@ -3,14 +3,14 @@ package com.ecommerce1.flag.Controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.ecommerce1.flag.Model.Book;
 import com.ecommerce1.flag.Service.BookService;
-
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class MainPageController {
@@ -19,19 +19,18 @@ public class MainPageController {
     private BookService bookService;
 
     @GetMapping("/main-page")
-    public String showMainPage(Model model, HttpSession session) {
+    public String showMainPage(Model model) {
         List<Book> books = bookService.getAllBooks();
         model.addAttribute("books", books);
 
-        boolean loggedIn = session.getAttribute("userRole") != null;
+        // استخدام Spring Security للتحقق من حالة تسجيل الدخول
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean loggedIn = authentication != null && authentication.isAuthenticated() && 
+                          !"anonymousUser".equals(authentication.getName());
         model.addAttribute("loggedIn", loggedIn);
 
         return "main-page";
     }
 
-    @GetMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
-        return "redirect:/main-page";
-    }
+    // تم إزالة logout endpoint لأن Spring Security يتولى ذلك تلقائياً
 }

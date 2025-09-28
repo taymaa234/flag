@@ -4,18 +4,15 @@ import com.ecommerce1.flag.Service.AuthService;
 import com.ecommerce1.flag.Service.AuthService.PendingUser;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-
+import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 public class AuthController {
+
     @Autowired
     private final AuthService authService;
 
@@ -23,12 +20,11 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/login")
-    public String login(@RequestParam String email, @RequestParam String password, HttpServletRequest request,
-            Model model) {
-        String resultPage = authService.processLogin(email, password, request, model);
-        return resultPage;
-    }
+    @GetMapping("/signup")
+    public String showSignupForm() { return "signup"; }
+
+    @GetMapping("/login")
+    public String showLoginForm() { return "login"; }
 
     @PostMapping("/signup")
     public String signup(
@@ -40,7 +36,6 @@ public class AuthController {
             Model model,
             HttpServletRequest request) {
 
-        String ADMIN_EMAIL = "admin@books.com";
 
         // حالة إدخال رمز التحقق
         if (verificationCode != null && !verificationCode.isEmpty()) {
@@ -53,12 +48,8 @@ public class AuthController {
 
             if (pending.getVerificationCode().equals(verificationCode)) {
                 authService.confirmPendingUser(email);
-                request.getSession().setAttribute("userRole", "USER");
-                if ("admin-dashboard".equals(redirectTo)) {
-                    return "redirect:/admin-dashboard";
-                } else {
-                    return "redirect:/main-page";
-                }
+                if ("admin-dashboard".equals(redirectTo)) return "redirect:/admin-dashboard";
+                return "redirect:/main-page";
             } else {
                 model.addAttribute("error", "رمز التحقق غير صحيح");
                 showVerifyForm(model, email);
@@ -66,24 +57,20 @@ public class AuthController {
             }
         }
 
-        // حالة التسجيل الأولى (دون رمز تحقق)
-        if (email.equalsIgnoreCase(ADMIN_EMAIL)) {
-            // تسجيل أدمن مباشر
-            return authService.processAdminSignup(name, email, password, redirectTo, request, model);
+        
+
+        // تسجيل مستخدم عادي يبدأ التحقق
+        boolean started = authService.startUserSignupVerification(name, email, password, model);
+        if (!started) {
+            showSignupForm(model, email, "", true);
+            return "signup";
         } else {
-            // تسجيل مستخدم عادي يبدأ التحقق
-            boolean startedVerification = authService.startUserSignupVerification(name, email, password, model);
-            if (!startedVerification) {
-                showSignupForm(model, email, "", true);
-                return "signup";
-            } else {
-                showVerifyForm(model, email);
-                return "signup";
-            }
+            showVerifyForm(model, email);
+            return "signup";
         }
     }
 
-    // هذي دوال مساعدة تضبط موديل العرض
+    // --- دوال مساعدة ---
     private void showSignupForm(Model model, String email, String name, boolean showSignup) {
         model.addAttribute("email", email);
         model.addAttribute("name", name);
@@ -100,28 +87,14 @@ public class AuthController {
     }
 
     @PostMapping("/admin/add-reader")
-    @ResponseBody // ضروري حتى يرجّع JSON بدلاً من HTML
+    @ResponseBody
     public ResponseEntity<?> addReaderByAdmin(
             @RequestParam String name,
             @RequestParam String email,
             @RequestParam String password) {
 
         boolean created = authService.createUserDirectly(name, email, password);
-
-        if (created) {
-            return ResponseEntity.ok().body("تم إنشاء القارئ بنجاح");
-        } else {
-            return ResponseEntity.badRequest().body("فشل في إنشاء القارئ (البريد موجود؟)");
-        }
-    }
-
-    @GetMapping("/signup")
-    public String showSignupForm() {
-        return "signup";
-    }
-
-    @GetMapping("/login")
-    public String showLoginForm() {
-        return "login";
+        if (created) return ResponseEntity.ok().body("تم إنشاء القارئ بنجاح");
+        return ResponseEntity.badRequest().body("فشل في إنشاء القارئ (البريد موجود؟)");
     }
 }

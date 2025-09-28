@@ -1,0 +1,34 @@
+package com.ecommerce1.flag.Config;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+
+@Component
+public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
+
+    @Override
+    public void onAuthenticationSuccess(HttpServletRequest request,
+                                        HttpServletResponse response,
+                                        Authentication authentication) throws IOException, ServletException {
+
+        // احصل على أول صلاحية عند المستخدم
+        String role = authentication.getAuthorities().iterator().next().getAuthority();
+
+        if (role.equals("ROLE_SUPERADMIN")) {
+            response.sendRedirect("/admin-dashboard"); // ممكن نفس الداشبورد لكن تظهر خيارات إضافية
+        } else if (role.equals("ROLE_ADMIN")) {
+            response.sendRedirect("/admin-dashboard");
+        } else if (role.equals("ROLE_USER")) {
+            response.sendRedirect("/main-page");
+        } else {
+            response.sendRedirect("/");
+        }
+        
+    }
+}

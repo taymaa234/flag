@@ -3,6 +3,7 @@ package com.ecommerce1.flag.Controller;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,6 +26,7 @@ public class AdminApiController {
     private BookService bookService;
 
     @GetMapping(value = "/admin/books-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
     public SseEmitter streamBooks() {
         SseEmitter emitter = new SseEmitter();
 
@@ -53,6 +55,7 @@ public class AdminApiController {
     }
 
     @GetMapping(value = "/admin/users-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
     public SseEmitter streamUsers() {
         SseEmitter emitter = new SseEmitter();
 
@@ -79,11 +82,13 @@ public class AdminApiController {
     }
 
     @GetMapping("/admin/users")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
 
     @GetMapping("/admin/books")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Book> getAllBooks() {
         return bookService.getAllBooks();
     }
